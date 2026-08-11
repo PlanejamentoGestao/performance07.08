@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reunião de Performance · 07/08/2026 · DICOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#182a45;--surface:#213655;--surface-2:#284061;--line:#3a5474;--line-soft:#2f496a;
+    --ink:#f2f5fa;--ink-2:#cdd8e6;--muted:#9fb0c6;--muted-2:#748aa4;
+    --gold:#d08a54;--gold-fill:#bf7a44;--gold-soft:rgba(191,122,68,.16);
+    --teal:#4fa6b3;--amber:#d6a24a;--red:#d2674c;
+    --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.35), 0 16px 34px -22px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"DM Sans",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  ::selection{background:var(--gold-soft)}
+
+  header{padding:52px 0 30px}
+  .eyebrow{font-family:"Space Grotesk",monospace;font-size:11.5px;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+  h1{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(30px,4.4vw,48px);
+    line-height:1.05;margin:0 0 18px;letter-spacing:-.015em;color:var(--ink)}
+  h1 .thin{color:var(--muted);font-style:italic;font-weight:500}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--muted);font-size:14px}
+  .meta b{color:var(--ink-2);font-weight:600}
+  .meta .dot{color:var(--gold);margin-right:8px}
+
+  nav{position:sticky;top:0;z-index:40;background:rgba(24,42,69,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:30px}
+  .nav-in{display:flex;gap:2px;max-width:1120px;margin:0 auto;padding:0 24px;overflow-x:auto}
+  .tab{appearance:none;background:none;border:none;cursor:pointer;color:var(--muted);
+    font-family:"Space Grotesk",monospace;font-size:12.5px;letter-spacing:.03em;
+    padding:16px 15px 14px;border-bottom:2px solid transparent;white-space:nowrap;transition:.18s}
+  .tab:hover{color:var(--ink)} .tab.active{color:var(--gold);border-bottom-color:var(--gold-fill)}
+
+  section.panel{padding:42px 0;display:none;animation:fade .32s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px;flex-wrap:wrap}
+  .sec-head h2{font-family:"Playfair Display",serif;font-weight:600;font-size:27px;margin:0;
+    letter-spacing:-.01em;color:var(--ink)}
+  .sec-head .count{font-family:"Space Grotesk",monospace;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:20px;padding:2px 11px;background:var(--surface)}
+  .sec-lead{color:var(--muted);max-width:74ch;margin:0 0 30px;font-size:15px}
+  .sec-lead em{color:var(--ink-2);font-style:italic}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow)}
+  .card.deal{border-left:3px solid var(--gold-fill)}
+  .card .tag{font-family:"Space Grotesk",monospace;font-size:10px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:9px;display:block}
+  .card h3{font-family:"DM Sans";font-weight:600;font-size:16px;margin:0 0 7px;color:var(--ink)}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card p b{color:var(--ink-2)}
+  .chip{display:inline-block;font-family:"Space Grotesk",monospace;font-size:10.5px;
+    padding:3px 9px;border-radius:20px;margin-top:11px;border:1px solid var(--line)}
+  .chip.up{color:var(--teal);border-color:rgba(70,179,166,.35);background:rgba(70,179,166,.06)}
+  .chip.hold{color:var(--amber);border-color:rgba(217,164,65,.3);background:rgba(217,164,65,.06)}
+
+  .proj{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:22px 0;border-bottom:1px solid var(--line-soft)}
+  .proj:last-child{border-bottom:none}
+  .proj .idx{font-family:"Playfair Display",serif;font-size:24px;color:var(--gold);opacity:.85}
+  .proj h3{margin:0 0 5px;font-size:16.5px;font-weight:600;color:var(--ink)}
+  .proj p{margin:0 0 9px;color:var(--muted);font-size:14px}
+  .proj .subs{margin:6px 0 12px;padding:0;list-style:none;display:grid;gap:8px}
+  .proj .subs li{font-size:13.5px;color:var(--ink-2);padding-left:16px;position:relative}
+  .proj .subs li::before{content:"▸";color:var(--gold);position:absolute;left:0;top:0}
+  .proj .subs li b{color:var(--teal);font-weight:600}
+  .proj .owners{font-family:"Space Grotesk",monospace;font-size:11.5px;color:var(--muted-2)}
+  .proj .owners b{color:var(--teal);font-weight:500}
+  .badge{font-family:"Space Grotesk",monospace;font-size:9.5px;letter-spacing:.09em;
+    text-transform:uppercase;padding:3px 9px;border-radius:5px;margin-left:8px;vertical-align:middle}
+  .badge.andamento{background:rgba(70,179,166,.1);color:var(--teal)}
+  .badge.novo{background:var(--gold-soft);color:var(--gold)}
+
+  .btn{appearance:none;border:none;cursor:pointer;font-family:"Space Grotesk",monospace;
+    font-size:12.5px;letter-spacing:.02em;padding:11px 18px;border-radius:9px;transition:.16s;
+    text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+  .btn.primary{background:linear-gradient(135deg,var(--gold-fill),var(--gold));color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .copied{font-size:11.5px;color:var(--teal);font-family:"Space Grotesk",monospace;opacity:0;transition:.2s}
+  .copied.show{opacity:1}
+
+  /* Direcionamento em destaque */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);
+    border-radius:12px;padding:18px 20px;margin:18px 0 4px;box-shadow:var(--shadow)}
+  .callout .tag{font-family:"Space Grotesk",monospace;font-size:10px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--amber);display:block;margin-bottom:8px}
+  .callout p{margin:0;color:var(--ink-2);font-size:14px}
+  .callout p + p{margin-top:10px}
+  .callout p b{color:var(--gold)}
+
+  /* Destaque de link (dashboard) */
+  .linkcard{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:12px;padding:18px 20px;margin-top:18px;box-shadow:var(--shadow)}
+  .linkcard .lc-txt{flex:1;min-width:220px}
+  .linkcard .lc-lbl{font-family:"Space Grotesk",monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--teal);display:block;margin-bottom:5px}
+  .linkcard .lc-title{font-family:"DM Sans";font-weight:600;font-size:15.5px;color:var(--ink)}
+  .linkcard .lc-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* Direcionamento do diretor — destaque */
+  .director{position:relative;overflow:hidden;
+    background:linear-gradient(135deg,rgba(191,122,68,.14),rgba(33,54,85,.55) 60%),var(--surface);
+    border:1px solid var(--line);border-left:4px solid var(--gold-fill);
+    border-radius:16px;padding:30px 32px 26px;box-shadow:var(--shadow)}
+  .director .quote{position:absolute;top:6px;right:22px;font-family:"Playfair Display",serif;
+    font-size:120px;line-height:1;color:var(--gold);opacity:.10;pointer-events:none}
+  .director .tag{font-family:"Space Grotesk",monospace;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--gold);display:inline-block;margin-bottom:14px;
+    padding:4px 11px;border:1px solid rgba(191,122,68,.4);border-radius:20px;background:var(--gold-soft)}
+  .director p{margin:0;color:var(--ink);font-size:15.5px;line-height:1.6;position:relative;z-index:1}
+  .director p + p{margin-top:12px}
+  .director p b{color:var(--gold);font-weight:600}
+  .director .sign{display:flex;align-items:center;gap:13px;margin-top:22px;
+    padding-top:18px;border-top:1px solid var(--line-soft)}
+  .director .sign .av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-family:"Space Grotesk",monospace;font-size:14px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,var(--gold-fill),var(--gold))}
+  .director .sign .nm{font-family:"DM Sans";font-weight:600;font-size:15px;color:var(--ink)}
+  .director .sign .rl{font-family:"Space Grotesk",monospace;font-size:11.5px;color:var(--muted-2)}
+
+  /* Plano de ação */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .filters select{background:var(--surface);color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;font-family:"Space Grotesk",monospace;font-size:12.5px}
+  .actions{display:flex;flex-direction:column;gap:10px}
+  .act{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:start;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);transition:.18s}
+  .act:hover{border-color:#2c4b6e;transform:translateX(2px)}
+  .act .num{font-family:"Space Grotesk",monospace;font-size:12px;color:var(--muted-2);padding-top:3px}
+  .act .body h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
+  .act .body p{margin:0;color:var(--muted);font-size:13.5px}
+  .act .body .who{margin-top:9px;font-family:"Space Grotesk",monospace;font-size:11.5px;color:var(--muted-2)}
+  .act .body .who span{color:var(--teal)}
+  .act .side{text-align:right;min-width:150px}
+  .act .prazo{font-family:"Space Grotesk",monospace;font-size:12px;color:var(--muted-2)}
+  .act .prazo.hot{color:var(--red)}
+  .act .cat{font-family:"Space Grotesk",monospace;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+    margin-top:8px;display:inline-block;padding:3px 9px;border-radius:5px}
+  .cat.alta{background:rgba(214,122,92,.09);color:var(--red)}
+  .cat.nps{background:rgba(70,179,166,.1);color:var(--teal)}
+  .cat.com{background:var(--gold-soft);color:var(--gold)}
+
+  /* E-mails */
+  .mailcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+  .mailcard summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:.15s}
+  .mailcard summary::-webkit-details-marker{display:none}
+  .mailcard summary:hover{background:var(--surface-2)}
+  .avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-family:"Space Grotesk",monospace;font-size:14px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,var(--gold-fill),var(--gold))}
+  .mailcard .who-name{font-weight:600;font-size:15px;color:var(--ink)}
+  .mailcard .who-role{font-size:12px;color:var(--muted-2);font-family:"Space Grotesk",monospace}
+  .mailcard .duedate{margin-left:auto;font-family:"Space Grotesk",monospace;font-size:11px;color:var(--muted-2);text-align:right;padding-right:12px}
+  .mailcard .duedate b{display:block;color:var(--gold)}
+  .mailcard .arrow{color:var(--muted-2);font-size:12px;transition:.2s}
+  .mailcard[open] .arrow{transform:rotate(90deg)}
+  .mailbody{padding:0 18px 18px;border-top:1px solid var(--line-soft)}
+  .field{margin-top:14px}
+  .field label{font-family:"Space Grotesk",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted-2);display:block;margin-bottom:6px}
+  .field input,.field textarea{width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:11px 12px;font-family:"DM Sans";font-size:13.5px;resize:vertical}
+  .field textarea{min-height:250px;line-height:1.65;white-space:pre-wrap}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--gold-fill);background:#fff;color:#111}
+  .mail-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .mail-lead{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:12px;padding:16px 18px;margin-bottom:22px;font-size:13.5px;color:var(--muted);box-shadow:var(--shadow)}
+  .mail-lead b{color:var(--ink-2);font-weight:600}
+
+  footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted-2);font-size:12.5px;margin-top:20px}
+  footer .note{font-family:"Space Grotesk",monospace}
+
+  @media(max-width:820px){
+    .grid2{grid-template-columns:1fr}
+    .act{grid-template-columns:22px 1fr}
+    .act .side{grid-column:1/-1;text-align:left;margin-top:6px}
+    .mailcard .duedate{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">DICOM · Recapitulação</p>
+    <h1>Reunião de Performance<br><span class="thin">homologação do DCC, dashboard de NPS e direcionamentos estratégicos</span></h1>
+    <div class="meta">
+      <span><span class="dot">●</span>Data: <b>sexta-feira, 07/08/2026 · 9h às 10h30</b></span>
+      <span><span class="dot">●</span>Organizador: <b>Marcos Henrique Facó</b></span>
+      <span><span class="dot">●</span>Fonte: <b>transcrição e chat da reunião</b></span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-in">
+    <button class="tab active" data-tab="combinados">Combinados e Decisões</button>
+    <button class="tab" data-tab="temas">Temas da Reunião</button>
+    <button class="tab" data-tab="acao">Plano de Ação</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ COMBINADOS ============ -->
+<section class="panel active" id="combinados">
+  <div class="sec-head"><h2>Combinados e Decisões</h2><span class="count">7 direcionamentos</span></div>
+  <p class="sec-lead">A reunião concentrou-se em três grandes temas: a <em>homologação e evolução do DCC</em>, a apresentação do <em>Dashboard de NPS</em> e os <em>resultados do Vestibular e CRM</em>. Ao longo da discussão, reforçou-se a necessidade de alinhamento das regras de negócio e de integração entre as áreas de Dados, Inteligência, Plataforma e Verticais.</p>
+  <div class="grid2">
+    <div class="card deal"><span class="tag">Estratégia · DCC</span><h3>DCC segue como plataforma estratégica</h3><p>O DCC continuará sendo a <b>plataforma estratégica da área</b>. O aperfeiçoamento ocorrerá durante o processo de homologação, por meio dos feedbacks das áreas usuárias.</p><span class="chip up">▲ prioridade</span></div>
+    <div class="card deal"><span class="tag">Governança de Dados</span><h3>Validar bases e regras antes das análises</h3><p>As equipes precisam validar primeiro as <b>bases de dados e as regras de negócio</b> antes de avaliar a qualidade das análises produzidas pela ferramenta.</p></div>
+    <div class="card deal"><span class="tag">Documentação</span><h3>Documentar regras, taxonomias e conceitos</h3><p>Reforçada a necessidade de <b>documentar as regras de negócio, taxonomias e conceitos</b> das bases utilizadas pelo DCC.</p></div>
+    <div class="card deal"><span class="tag">IA · Ferramentas</span><h3>Distinguir ferramentas generalistas do DCC</h3><p>Diferenciar as ferramentas generalistas (<b>Claude, ChatGPT etc.</b>) da proposta estratégica do DCC como plataforma própria.</p></div>
+    <div class="card deal"><span class="tag">NPS · Produto</span><h3>Análises mais acionáveis</h3><p>Evoluir o dashboard com <b>rankings por praça, modalidade e programa</b> e análises interpretativas mais acionáveis.</p></div>
+    <div class="card deal"><span class="tag">NPS · Amostragem</span><h3>Ampliar a amostragem</h3><p>Avaliar ampliar o volume de respostas, inclusive via <b>WhatsApp</b> e respeitando o consentimento, para dar robustez estatística às comparações.</p><span class="chip hold">= ajuste</span></div>
+    <div class="card deal"><span class="tag">Vestibular · Narrativa</span><h3>Creditar as iniciativas da DICOM</h3><p>Construir narrativa executiva demonstrando que os resultados decorrem do conjunto das iniciativas da DICOM (<b>CRM, MMM, Lead Score, Data Lake e Comunicação</b>), e não apenas de mudanças operacionais do vestibular.</p></div>
+  </div>
+
+  <div class="sec-head" style="margin-top:38px"><h2>Direcionamento de Marcos Henrique Facó</h2></div>
+  <div class="director">
+    <span class="quote">&ldquo;</span>
+    <span class="tag">Mensagem de Marcos Henrique Facó</span>
+    <p>O direcionamento é <b>concentrar os esforços de análise no DCC</b>, a plataforma estratégica e proprietária da área, evoluindo-a durante a homologação, em vez de recorrer a soluções paralelas. As ferramentas generalistas de IA (como Claude e ChatGPT) permanecem como <b>apoio pontual e complementar</b>, sem substituir a plataforma.</p>
+    <p>Não devem existir <b>silos</b> internos: o crescimento deve ser coletivo e os resultados pertencem à equipe. A integração entre <b>Dados, Inteligência, Plataforma e Verticais</b> é condição para o sucesso do projeto.</p>
+    <div class="sign">
+      <div class="av">MF</div>
+      <div>
+        <div class="nm">Marcos Henrique Facó</div>
+        <div class="rl">Diretoria de Comunicação e Marketing · FGV</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEMAS ============ -->
+<section class="panel" id="temas">
+  <div class="sec-head"><h2>Temas da Reunião</h2><span class="count">3 blocos</span></div>
+  <p class="sec-lead">Principais pontos discutidos, conforme registrado no resumo da reunião.</p>
+  <div>
+    <div class="proj"><div class="idx">01</div><div>
+      <h3>Homologação do DCC <span class="badge andamento">em homologação</span></h3>
+      <p>Discussão extensa sobre uso, limitações, ajustes necessários e o processo de homologação do DCC (Dashboard de Campanhas e Captação).</p>
+      <ul class="subs">
+        <li><b>Problemas reportados:</b> Alexandre Rodriguez Pereira relatou dificuldades de acesso, instabilidade da plataforma e respostas consideradas inconsistentes ou contraditórias durante os testes.</li>
+        <li><b>Divergências de nomenclatura:</b> entre os termos utilizados pela IA e os da DICOM, principalmente em torno da "Conversão 21" e da classificação de métricas como CPL e CPA.</li>
+        <li><b>Validação primeiro:</b> Luis Eduardo Madeiro Guedes alertou que as equipes precisam validar as bases de dados e as regras de negócio antes de avaliar a qualidade das análises.</li>
+        <li><b>Encaminhamento:</b> o DCC continua como plataforma estratégica; o aperfeiçoamento ocorre na homologação, via feedbacks das áreas usuárias, com documentação de regras, taxonomias e conceitos.</li>
+      </ul>
+      <div class="owners">Discussão: <b>Marcos</b> · <b>Alexandre</b> · <b>Tércia</b> · <b>Felippe</b> · <b>Gabriella</b></div>
+    </div></div>
+
+    <div class="proj"><div class="idx">02</div><div>
+      <h3>IA, Claude e MCP <span class="badge novo">letramento</span></h3>
+      <p>Demonstração prática do uso do Claude e discussão sobre o papel das ferramentas de IA frente ao projeto proprietário DCC.</p>
+      <ul class="subs">
+        <li><b>Demonstração:</b> uso do Claude apresentado por Luis Eduardo Madeiro Guedes e Gabriella do Nascimento Pinheiro.</li>
+        <li><b>Exemplos:</b> análises de concorrência, dashboards, catálogos e modelagens realizadas com IA.</li>
+        <li><b>Letramento em IA:</b> necessidade de distinguir ferramentas generalistas (Claude, ChatGPT etc.) da proposta estratégica do DCC como plataforma própria.</li>
+      </ul>
+      <div class="owners">Discussão: <b>Luis Guedes</b> · <b>Gabriella</b> · demais participantes</div>
+    </div></div>
+
+    <div class="proj"><div class="idx">03</div><div>
+      <h3>Dashboard de NPS <span class="badge andamento">apresentado</span></h3>
+      <p>Apresentação do dashboard consolidado do NPS, reunindo Escolas, IDE e In Company, com aproximadamente <b>7.300 respostas</b> agrupadas.</p>
+      <ul class="subs">
+        <li><b>Escopo:</b> NPS das Escolas, do IDE e In Company em um painel consolidado.</li>
+        <li><b>Discussões:</b> necessidade de rankings por praça, modalidade e programa; análises mais interpretativas e acionáveis; limitações estatísticas em cortes com baixa amostragem; e ampliação do volume de respostas via WhatsApp e outras estratégias.</li>
+      </ul>
+      <div class="callout" style="margin-top:2px">
+        <span class="tag">Insight a investigar</span>
+        <p>Alunos de cursos <b>online</b> apresentam NPS superior ao <b>presencial</b>, ao mesmo tempo em que as matrículas online vêm apresentando redução. Situação destacada para investigação posterior.</p>
+      </div>
+      <div class="owners" style="margin-top:12px">Apresentação: <b>Fabiano</b> · discussão com <b>Gabriella</b> · <b>Luis Guedes</b> · <b>Marcos</b></div>
+      <div class="linkcard">
+        <div class="lc-txt">
+          <span class="lc-lbl">Painel ao vivo</span>
+          <div class="lc-title">Dashboard de NPS Consolidado</div>
+          <div class="lc-sub">Escolas · IDE · In Company (versão apresentada na reunião)</div>
+        </div>
+        <a class="btn primary" href="https://www18.fgv.br/mailing/GIM/NPS/Dashboard_NPS_FGV.html" target="_blank" rel="noopener">↗ Abrir dashboard</a>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ PLANO DE AÇÃO ============ -->
+<section class="panel" id="acao">
+  <div class="sec-head"><h2>Plano de Ação</h2><span class="count" id="actCount">11 itens</span></div>
+  <p class="sec-lead">Itens de ação registrados no resumo da reunião. Filtre por responsável ou categoria.</p>
+  <div class="filters">
+    <select id="fOwner"><option value="">Todos os responsáveis</option></select>
+    <select id="fCat">
+      <option value="">Todas as categorias</option>
+      <option value="alta">Prioridade Alta</option>
+      <option value="nps">Dashboard NPS</option>
+      <option value="com">Comunicação Executiva e Vestibular</option>
+    </select>
+  </div>
+  <div class="actions" id="actList"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="note">Painel gerado a partir do resumo da Reunião de Performance · DICOM / FGV · 07/08/2026 · uso interno.</p>
+  </div>
+</footer>
+
+<script>
+/* Tabs */
+const tabs=document.querySelectorAll('.tab'), panels=document.querySelectorAll('.panel');
+function goTab(name){
+  tabs.forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+  panels.forEach(p=>p.classList.toggle('active',p.id===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+tabs.forEach(t=>t.addEventListener('click',()=>goTab(t.dataset.tab)));
+
+/* Plano de Ação — 11 itens do documento */
+const ACTIONS=[
+  {t:"Disponibilizar histórico de testes do DCC",d:"Compartilhar o histórico de perguntas realizadas e as inconsistências encontradas durante os testes, para subsidiar correções.",who:["Alexandre Rodriguez Pereira"],prazo:"Não informado",hot:false,cat:"alta"},
+  {t:"Investigar falhas de acesso e estabilidade do DCC",d:"Diversos participantes relataram dificuldade de acesso e instabilidade na plataforma.",who:["Felippe Eiji Tashiro de Oliveira","Equipe técnica"],prazo:"Não informado",hot:false,cat:"alta"},
+  {t:"Disponibilizar acesso aos códigos e às regras aplicadas ao DCC",d:"Permitir que Dados e Inteligência validem a implementação das regras de negócio.",who:["Felippe Eiji Tashiro de Oliveira","Equipe de Plataforma"],prazo:"Não informado",hot:false,cat:"alta"},
+  {t:"Ajustar taxonomias, nomenclaturas e conceitos do DCC",d:"Alinhar as terminologias utilizadas nas análises com aquelas adotadas operacionalmente pela DICOM.",who:["Dados","Inteligência","Plataforma","Verticais"],prazo:"Não informado",hot:false,cat:"alta"},
+  {t:"Criar novas visualizações e rankings no NPS",d:"Solicitação de Marcos Henrique Facó para gerar análises mais acionáveis e comparativas.",who:["Equipe de Inteligência"],prazo:"Não informado",hot:false,cat:"nps"},
+  {t:"Avaliar expansão da amostragem do NPS",d:"Aumentar a robustez estatística para permitir comparações mais confiáveis.",who:["Luis Eduardo Madeiro Guedes","Gabriella do Nascimento Pinheiro","Jéssica Ferreira Cardoso","CRM"],prazo:"Não informado",hot:false,cat:"nps"},
+  {t:"Avaliar utilização do WhatsApp para pesquisas de NPS",d:"Buscar novas formas de ampliar a quantidade de respondentes, respeitando questões de consentimento.",who:["CRM","Inteligência"],prazo:"Não informado",hot:false,cat:"nps"},
+  {t:"Produzir material executivo sobre os resultados do vestibular",d:"Formato sugerido: PPT, PDF ou infográfico. Demonstrar a evolução dos resultados, explicar o impacto das iniciativas da DICOM e apoiar a comunicação com diretores e presidência.",who:["Alexandre Rodriguez Pereira","Luis Eduardo Madeiro Guedes","Equipe"],prazo:"Não informado",hot:false,cat:"com"},
+  {t:"Construir storytelling para apresentação à liderança",d:"Estruturar a mensagem que demonstre os fatores responsáveis pelo crescimento do vestibular.",who:["Marcos Henrique Facó","Alexandre Rodriguez Pereira","Luis Eduardo Madeiro Guedes","Bruno Arouca Villas-Bôas","Gabriella do Nascimento Pinheiro"],prazo:"Após a reunião",hot:true,cat:"com"},
+  {t:"Atualizar mailing de distribuição dos dashboards",d:"Ajustar a lista de destinatários dos relatórios periódicos.",who:["Vertical","Inteligência","Gestão"],prazo:"Não informado",hot:false,cat:"com"},
+  {t:"Enviar lista de distribuição para validação",d:"Enviar a Marcos Henrique Facó as listas de distribuição dos relatórios do IDE e do Vestibular para revisão.",who:["Gabriella do Nascimento Pinheiro"],prazo:"Não informado",hot:false,cat:"com"}
+];
+const CATLABEL={alta:"Prioridade Alta",nps:"Dashboard NPS",com:"Comunic. Executiva / Vestibular"};
+const list=document.getElementById('actList');
+const fOwner=document.getElementById('fOwner'), fCat=document.getElementById('fCat');
+const owners=[...new Set(ACTIONS.flatMap(a=>a.who))].sort();
+owners.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;fOwner.appendChild(op);});
+function renderActions(){
+  const o=fOwner.value, c=fCat.value;
+  const data=ACTIONS.map((a,i)=>({a,i})).filter(({a})=>(!o||a.who.includes(o))&&(!c||a.cat===c));
+  list.innerHTML=data.map(({a,i})=>`
+    <div class="act">
+      <div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div class="body">
+        <h4>${a.t}</h4><p>${a.d}</p>
+        <div class="who">Responsáveis: ${a.who.map(w=>`<span>${w}</span>`).join(' · ')}</div>
+      </div>
+      <div class="side">
+        <div class="prazo ${a.hot?'hot':''}">Prazo: ${a.prazo}</div>
+        <span class="cat ${a.cat}">${CATLABEL[a.cat]}</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('actCount').textContent=`${data.length} ${data.length===1?'item':'itens'}`;
+}
+fOwner.addEventListener('change',renderActions);
+fCat.addEventListener('change',renderActions);
+renderActions();
+
+</script>
+</body>
+</html>
